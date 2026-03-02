@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Images - Swipefile Tool</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .ad-debug {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .ad-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .ad-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .ad-meta {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .image-item {
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            padding: 15px;
+            background: #f8f9fa;
+        }
+
+        .image-type {
+            font-weight: bold;
+            color: #4267B2;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .local-badge {
+            background: #4CAF50;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 12px;
+            font-size: 11px;
+        }
+
+        .facebook-badge {
+            background: #4267B2;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 12px;
+            font-size: 11px;
+        }
+
+        .image-container {
+            width: 100%;
+            height: 200px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .image-url {
+            font-size: 12px;
+            color: #666;
+            word-break: break-all;
+            background: #fff;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+
+        .no-image {
+            color: #999;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .video-section {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .download-btn {
+            background: #4CAF50;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .download-btn:hover {
+            background: #45a049;
+        }
+
+        .error-msg {
+            background: #ffe6e6;
+            border: 1px solid #ffcccc;
+            color: #cc0000;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .success-msg {
+            background: #e8f5e8;
+            border: 1px solid #ccffcc;
+            color: #006600;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔍 Swipefile Debug - Images & Videos</h1>
+        <p>Showing all ads with detailed image information for debugging</p>
+    </div>
+
+    {% for ad_data in debug_data %}
+    <div class="ad-debug">
+        <div class="ad-header">
+            <div>
+                <div class="ad-title">📄 {{ ad_data.page_name }}</div>
+                <div class="ad-meta">
+                    ID: {{ ad_data.id }} | Ad ID: {{ ad_data.ad_id }} | 
+                    📹 Video: {{ ad_data.has_video|yesno:"Yes,No" }} | 
+                    🖼️ Images: {{ ad_data.has_images|yesno:"Yes,No" }} |
+                    Status: {{ ad_data.download_status }}
+                </div>
+            </div>
+            <div class="ad-meta">
+                {{ ad_data.collected_at|date:"M j, Y" }}
+            </div>
+        </div>
+
+        {% if ad_data.has_video %}
+        <div class="video-section">
+            <h3>📹 Video Section</h3>
+            <p><strong>Video URL:</strong> {{ ad_data.video_url|default:"Not available" }}</p>
+            <p><strong>Video Thumbnail:</strong> {{ ad_data.video_thumbnail|default:"Not available" }}</p>
+            {% if ad_data.video_url %}
+            <a href="/download-video-hd/?ad_id={{ ad_data.id }}" class="download-btn">
+                📥 Download HD Video
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <h3>🖼️ All Image Sources ({{ ad_data.image_sources|length }} found)</h3>
+        
+        {% if ad_data.image_sources %}
+        <div class="images-grid">
+            {% for image in ad_data.image_sources %}
+            <div class="image-item">
+                <div class="image-type">
+                    {{ image.type }}
+                    {% if image.local %}
+                    <span class="local-badge">LOCAL</span>
+                    {% else %}
+                    <span class="facebook-badge">FACEBOOK</span>
+                    {% endif %}
+                </div>
+                
+                <div class="image-container">
+                    {% if image.url %}
+                    <img src="{{ image.url }}" 
+                         alt="{{ image.type }}" 
+                         loading="lazy"
+                         onerror="this.parentNode.innerHTML='<div class=&quot;no-image&quot;>❌ Failed to load<br>{{ image.type }}</div>';"
+                         onload="showSuccess(this)">
+                    {% else %}
+                    <div class="no-image">No URL available</div>
+                    {% endif %}
+                </div>
+                
+                <div class="image-url">
+                    <strong>URL:</strong> {{ image.url|default:"None" }}
+                </div>
+                
+                <div id="status-{{ forloop.parentloop.counter }}-{{ forloop.counter }}"></div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-image">No image sources found for this ad</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    <div style="background: white; padding: 20px; border-radius: 12px; margin-top: 30px;">
+        <h3>🔗 Navigation</h3>
+        <p>
+            <a href="/" style="color: #4267B2;">← Back to Collector</a> | 
+            <a href="/gallery/" style="color: #4267B2;">View Gallery</a>
+        </p>
+    </div>
+
+    <script>
+        function showSuccess(img) {
+            const statusDiv = img.closest('.image-item').querySelector('[id^="status-"]');
+            if (statusDiv) {
+                statusDiv.innerHTML = '<div class="success-msg">✅ Image loaded successfully!</div>';
+            }
+        }
+
+        // Log image loading for debugging
+        document.addEventListener('DOMContentLoaded', function() {
+            const images = document.querySelectorAll('.image-container img');
+            console.log(`Debug: Found ${images.length} images to test`);
+            
+            images.forEach((img, index) => {
+                img.addEventListener('load', function() {
+                    console.log(`✅ Image ${index + 1} loaded: ${this.src.substring(0, 50)}...`);
+                });
+                
+                img.addEventListener('error', function() {
+                    console.log(`❌ Image ${index + 1} failed: ${this.src.substring(0, 50)}...`);
+                    const statusDiv = this.closest('.image-item').querySelector('[id^="status-"]');
+                    if (statusDiv) {
+                        statusDiv.innerHTML = '<div class="error-msg">❌ Failed to load image</div>';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

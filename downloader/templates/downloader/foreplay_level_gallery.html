@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scale Labs Swipe File</title>
+    <style>
+        /* CSS Variables - Vibrant Design System */
+        :root {
+            --bg-primary: #0a0b14;
+            --bg-secondary: #1a1b2e;
+            --bg-card: #16213e;
+            --bg-elevated: #283369;
+            --text-primary: #ffffff;
+            --text-secondary: #e6e7eb;
+            --text-muted: #9ca3af;
+            --accent-pink: #ff6b9d;
+            --accent-purple: #c77dff;
+            --accent-blue: #00d4ff;
+            --accent-green: #00f5a0;
+            --accent-orange: #ff8c42;
+            --accent-yellow: #ffed4a;
+            --border: #374151;
+            --border-hover: #4b5563;
+            --glass-bg: rgba(22, 33, 62, 0.8);
+            --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --shadow-hover: 0 20px 40px rgba(255, 107, 157, 0.1);
+        }
+
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background Pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 107, 157, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(199, 125, 255, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 80%, rgba(0, 212, 255, 0.06) 0%, transparent 50%),
+                        radial-gradient(circle at 60% 10%, rgba(0, 245, 160, 0.04) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-elevated) 100%);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 16px 0;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 4px 12px rgba(255, 107, 157, 0.3);
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .nav-item {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            color: var(--text-primary);
+            background: var(--bg-elevated);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stats-compact {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-green);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Search & Filters */
+        .control-bar {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px 12px 44px;
+            font-size: 14px;
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .filter-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+            border-color: var(--accent-pink);
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 107, 157, 0.3);
+        }
+
+        /* Ads Grid - Better alignment and consistent spacing */
+        .ads-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 24px;
+            margin-bottom: 60px;
+            align-items: start;
+            justify-content: center;
+            padding: 0 12px;
+        }
+
+        /* Ad Cards - Foreplay.co Style with Better Alignment */
+        .ad-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            backdrop-filter: blur(20px);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 500px;
+        }
+        
+        .ad-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-hover);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .ad-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-pink), var(--accent-blue), var(--accent-green), var(--accent-yellow));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .ad-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Media Section */
+        .ad-media {
+            position: relative;
+            height: 320px;
+            background: var(--bg-secondary);
+            overflow: hidden;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ad-media img,
+        .ad-media video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+            transition: transform 0.3s ease;
+        }
+        
+        /* Simplified loading state */
+        .ad-media {
+            background: var(--bg-elevated);
+        }
+
+        .ad-card:hover .ad-media img,
+        .ad-card:hover .ad-media video {
+            transform: scale(1.02);
+        }
+
+        .media-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .ad-card:hover .media-overlay {
+            opacity: 1;
+        }
+
+        /* Platform Badge */
+        .platform-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Play Button */
+        .play-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .play-overlay:hover {
+            background: rgba(0, 0, 0, 0.9);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        /* Card Content - Better spacing and flex */
+        .ad-content {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .ad-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .page-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            object-fit: cover;
+            background: var(--bg-elevated);
+        }
+
+        .page-info {
+            flex: 1;
+        }
+
+        .page-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .page-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .meta-dot {
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: var(--text-muted);
+        }
+
+        .ad-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Actions */
+        .ad-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .cta-button {
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(255, 107, 157, 0.4);
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+            border: 1px solid var(--accent-blue);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .download-btn:hover {
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+            border-color: var(--accent-green);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 245, 160, 0.4);
+        }
+
+        .original-ad-link {
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-yellow));
+            color: var(--bg-primary);
+            padding: 10px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .original-ad-link:hover {
+            background: linear-gradient(135deg, var(--accent-yellow), var(--accent-orange));
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255, 140, 66, 0.4);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 120px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            position: relative;
+            max-width: 95vw;
+            max-height: 95vh;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .modal-content img,
+        .modal-content video {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: -50px;
+            right: 0;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 18px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 16px;
+                padding: 0 16px;
+            }
+
+            .nav {
+                gap: 16px;
+            }
+
+            .stats-compact {
+                gap: 12px;
+            }
+
+            .container {
+                padding: 16px;
+            }
+
+            .control-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 16px;
+            }
+
+            .ads-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .ad-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <a href="#" class="logo">
+                    <div class="logo-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2L2 7V10C2 16 6 20.5 12 22C18 20.5 22 16 22 10V7L12 2Z" fill="url(#gradient)" stroke="white" stroke-width="1"/>
+                            <defs>
+                                <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#ff6b9d"/>
+                                    <stop offset="100%" style="stop-color:#c77dff"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <span>Scale Labs</span>
+                </a>
+                <nav class="nav">
+                    <a href="#" class="nav-item active">Swipe File</a>
+                    <a href="#" class="nav-item">Discovery</a>
+                    <a href="#" class="nav-item">Briefs</a>
+                </nav>
+            </div>
+            <div class="header-right">
+                <div class="stats-compact">
+                    <div class="stat-item">
+                        <span class="stat-dot"></span>
+                        <span>{{ ads|length }} Ads</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>100% Working</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>HD Quality</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Control Bar -->
+        <div class="control-bar">
+            <div class="search-container">
+                <span class="search-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                </span>
+                <input type="text" class="search-input" placeholder="Search brands, products, or ad copy..." id="searchInput">
+            </div>
+            <div class="filter-group">
+                <button class="filter-btn active">Facebook</button>
+                <button class="filter-btn">All Categories</button>
+                <button class="filter-btn">Latest</button>
+            </div>
+        </div>
+
+        <!-- Ads Grid -->
+        <div class="ads-grid">
+            {% for ad in ads %}
+            <div class="ad-card" data-ad-id="{{ ad.id }}">
+                <!-- Media Section -->
+                <div class="ad-media" onclick="openMedia('{{ ad.id }}', {% if ad.has_video %}'video'{% else %}'image'{% endif %})">
+                    <div class="media-overlay"></div>
+                    
+                    {% if ad.has_video and ad.video_file_url %}
+                        <video preload="metadata" poster="{{ ad.video_thumbnail_url }}" onloadstart="handleVideoLoad(this)" onerror="handleVideoError(this)">
+                            <source src="{{ ad.video_file_url }}" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                        <div class="play-overlay">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="white" stroke="none">
+                                <polygon points="5,3 19,12 5,21"/>
+                            </svg>
+                        </div>
+                    {% elif ad.primary_thumbnail_url_display %}
+                        <img src="{{ ad.primary_thumbnail_url_display }}" 
+                             alt="Ad creative" 
+                             loading="lazy" 
+                             onload="handleImageLoad(this)" 
+                             onerror="handleImageError(this)"
+                             data-original="{{ ad.primary_thumbnail_url_display }}"
+                             data-proxy-url="{% if 'fbcdn.net' in ad.primary_thumbnail_url_display %}/proxy-image/?url={{ ad.primary_thumbnail_url_display|urlencode }}{% endif %}"
+                             data-fallback="{% if ad.image_urls.0 %}{{ ad.image_urls.0 }}{% endif %}">
+                    {% else %}
+                        <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-muted);">
+                            📝 Text-only ad
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Content Section -->
+                <div class="ad-content">
+                    <div class="ad-header">
+                        {% if ad.page.logo_url %}
+                        <img src="{{ ad.page.logo_url }}" 
+                             alt="{{ ad.page.page_name }} logo" 
+                             class="page-logo" 
+                             onload="this.style.opacity='1'" 
+                             onerror="handleLogoError(this)"
+                             data-proxy-url="{% if 'fbcdn.net' in ad.page.logo_url %}/proxy-image/?url={{ ad.page.logo_url|urlencode }}{% endif %}"
+                             style="opacity: 0; transition: opacity 0.3s ease;">
+                        {% endif %}
+                        <div class="page-info">
+                            <div class="page-name">{{ ad.page.page_name|default:"Unknown Page" }}</div>
+                            <div class="page-meta">
+                                <span>E-commerce</span>
+                                <div class="meta-dot"></div>
+                                <span>Saved {{ ad.collected_at|timesince }} ago</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if ad.ad_text %}
+                    <div class="ad-text">{{ ad.ad_text }}</div>
+                    {% endif %}
+
+                    <!-- Actions -->
+                    <div class="ad-actions">
+                        {% if ad.button_text %}
+                        <a href="{{ ad.destination_url }}" target="_blank" class="cta-button">
+                            {{ ad.button_text }}
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                <polyline points="15,3 21,3 21,9"/>
+                                <line x1="10" y1="14" x2="21" y2="3"/>
+                            </svg>
+                        </a>
+                        {% endif %}
+                        
+                        <!-- Original Facebook Ad Link -->
+                        <a href="{{ ad.ad_url }}" target="_blank" class="original-ad-link">
+                            📱 View Original Ad
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                <polyline points="15,3 21,3 21,9"/>
+                                <line x1="10" y1="14" x2="21" y2="3"/>
+                            </svg>
+                        </a>
+                        
+                        {% if ad.has_video %}
+                        <button class="download-btn" onclick="downloadMedia('{{ ad.id }}', 'video')">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7,10 12,15 17,10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            Download Video
+                        </button>
+                        {% else %}
+                        <button class="download-btn" onclick="downloadMedia('{{ ad.id }}', 'image')">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7,10 12,15 17,10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            Download Image
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <h3>No ads collected yet</h3>
+                <p>Start collecting Facebook ads to build your Scale Labs swipe file library!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="imageModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('imageModal')">×</button>
+            <img id="modalImage" src="" alt="Full size ad">
+        </div>
+    </div>
+
+    <div class="modal" id="videoModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('videoModal')">×</button>
+            <video id="modalVideo" controls>
+                <source src="" type="video/mp4">
+            </video>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced media loading with fallbacks
+        function handleVideoLoad(video) {
+            console.log('Video loading started:', video.src);
+        }
+        
+        function handleVideoError(video) {
+            console.warn('Video failed to load:', video.src);
+            const container = video.closest('.ad-media');
+            if (container) {
+                // Hide video and show placeholder
+                video.style.display = 'none';
+                const placeholder = document.createElement('div');
+                placeholder.style.cssText = 'display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); font-size: 14px;';
+                placeholder.innerHTML = '🎬 Video temporarily unavailable';
+                container.appendChild(placeholder);
+            }
+        }
+        
+        function handleImageLoad(img) {
+            // Image loaded successfully - no action needed
+        }
+        
+        function handleImageError(img) {
+            console.warn('Image failed to load:', img.src);
+            
+            // Try proxy URL if direct failed and we have one
+            const proxyUrl = img.getAttribute('data-proxy-url');
+            if (proxyUrl && !img.src.includes('/proxy-image/') && !img.hasAttribute('data-tried-proxy')) {
+                console.log('Trying proxy URL:', proxyUrl);
+                img.setAttribute('data-tried-proxy', 'true');
+                img.src = proxyUrl;
+                return;
+            }
+            
+            // Try fallback URL if available
+            const fallbackUrl = img.getAttribute('data-fallback');
+            if (fallbackUrl && img.src !== fallbackUrl && !img.hasAttribute('data-tried-fallback')) {
+                console.log('Trying fallback URL:', fallbackUrl);
+                img.setAttribute('data-tried-fallback', 'true');
+                img.src = fallbackUrl;
+                return;
+            }
+            
+            // Show placeholder if all else fails
+            const container = img.closest('.ad-media');
+            if (container) {
+                img.style.display = 'none';
+                if (!container.querySelector('.image-placeholder')) {
+                    const placeholder = document.createElement('div');
+                    placeholder.className = 'image-placeholder';
+                    placeholder.style.cssText = 'display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); font-size: 14px; background: var(--bg-elevated);';
+                    placeholder.innerHTML = '🖼️ Image temporarily unavailable';
+                    container.appendChild(placeholder);
+                }
+            }
+        }
+        
+        function handleLogoError(logo) {
+            console.warn('Logo failed to load:', logo.src);
+            
+            // Try proxy URL if direct failed and we have one
+            const proxyUrl = logo.getAttribute('data-proxy-url');
+            if (proxyUrl && !logo.src.includes('/proxy-image/') && !logo.hasAttribute('data-tried-proxy')) {
+                console.log('Trying proxy for logo:', proxyUrl);
+                logo.setAttribute('data-tried-proxy', 'true');
+                logo.src = proxyUrl;
+                return;
+            }
+            
+            // Hide logo if it can't load
+            logo.style.display = 'none';
+        }
+        
+        // Enhanced image loading with retry mechanism
+        function loadImageWithRetry(img, maxRetries = 3) {
+            let retryCount = 0;
+            
+            function tryLoad() {
+                if (retryCount >= maxRetries) {
+                    handleImageError(img);
+                    return;
+                }
+                
+                const newImg = new Image();
+                newImg.onload = function() {
+                    img.src = this.src;
+                    handleImageLoad(img);
+                };
+                
+                newImg.onerror = function() {
+                    retryCount++;
+                    setTimeout(() => tryLoad(), 1000 * retryCount); // Exponential backoff
+                };
+                
+                newImg.src = img.src;
+            }
+            
+            tryLoad();
+        }
+        
+        function openMedia(adId, mediaType) {
+            if (mediaType === 'video') {
+                const video = document.querySelector(`[data-ad-id="${adId}"] video`);
+                if (video) {
+                    document.getElementById('modalVideo').src = video.querySelector('source').src;
+                    document.getElementById('videoModal').style.display = 'flex';
+                }
+            } else {
+                const img = document.querySelector(`[data-ad-id="${adId}"] img:not(.page-logo)`);
+                if (img) {
+                    document.getElementById('modalImage').src = img.src;
+                    document.getElementById('imageModal').style.display = 'flex';
+                }
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            if (modalId === 'videoModal') {
+                document.getElementById('modalVideo').pause();
+            }
+        }
+
+        function downloadMedia(adId, mediaType) {
+            if (mediaType === 'video') {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/download-video-hd/';
+                
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+                if (csrfToken) {
+                    const csrfInput = document.createElement('input');
+                    csrfInput.type = 'hidden';
+                    csrfInput.name = 'csrfmiddlewaretoken';
+                    csrfInput.value = csrfToken;
+                    form.appendChild(csrfInput);
+                }
+                
+                const adIdInput = document.createElement('input');
+                adIdInput.type = 'hidden';
+                adIdInput.name = 'ad_id';
+                adIdInput.value = adId;
+                form.appendChild(adIdInput);
+                
+                document.body.appendChild(form);
+                form.submit();
+                document.body.removeChild(form);
+            } else {
+                window.open(`/download-image-hd/?ad_id=${adId}`, '_blank');
+            }
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.ad-card');
+            
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                if (text.includes(query)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        // Filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Close modals on outside click
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.style.display = 'none';
+                const video = e.target.querySelector('video');
+                if (video) video.pause();
+            }
+        });
+        
+        // Simplified initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Gallery loaded with', document.querySelectorAll('.ad-card').length, 'ads');
+        });
+
+        // Smooth animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.ad-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>

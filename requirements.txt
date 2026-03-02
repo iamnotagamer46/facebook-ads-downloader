@@ -1,0 +1,10 @@
+Django==5.1.4
+selenium==4.27.1
+requests==2.32.3
+beautifulsoup4==4.12.3
+pillow==11.0.0
+python-decouple==3.8
+selenium-wire==5.1.0
+webdriver-manager==4.0.2
+lxml==5.3.0
+urllib3==2.2.3

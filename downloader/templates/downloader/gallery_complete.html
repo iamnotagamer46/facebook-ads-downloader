@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Facebook Ads Swipe File - Complete System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f5f7fa;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 300;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .ads-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .ad-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .ad-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+
+        .ad-thumbnail {
+            position: relative;
+            height: 220px;
+            background: #f8f9fa;
+            overflow: hidden;
+        }
+
+        .ad-thumbnail video, .ad-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* FIXED: Download button in top-right corner */
+        .download-button {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(34, 139, 34, 0.9);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+            z-index: 10;
+            text-decoration: none;
+        }
+
+        .download-button:hover {
+            background: rgba(34, 139, 34, 1);
+            transform: scale(1.05);
+        }
+
+        .download-button:before {
+            content: "⬇️";
+            font-size: 14px;
+        }
+
+        /* Preview overlay for videos */
+        .preview-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            z-index: 9;
+        }
+
+        .preview-overlay:hover {
+            background: rgba(0,0,0,0.9);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .ad-content {
+            padding: 20px;
+        }
+
+        .ad-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 12px;
+        }
+
+        .page-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #e1e5e9;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .page-logo-placeholder {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .page-info {
+            flex-grow: 1;
+        }
+
+        .brand-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 2px;
+        }
+
+        .brand-name.missing {
+            color: #666;
+            font-style: italic;
+        }
+
+        .page-meta {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .quality-score {
+            background: #e8f5e8;
+            color: #27ae60;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .quality-high { background: #d4edda; color: #155724; }
+        .quality-medium { background: #fff3cd; color: #856404; }
+        .quality-low { background: #f8d7da; color: #721c24; }
+
+        .ad-headline {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .ad-headline.missing, .ad-description.missing {
+            color: #999;
+            font-style: italic;
+        }
+
+        .ad-description {
+            color: #6c757d;
+            font-size: 13px;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        /* FIXED: CTA Buttons Section */
+        .cta-buttons {
+            margin-bottom: 15px;
+        }
+
+        .cta-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            transition: all 0.3s;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        /* FIXED: Action buttons in organized sections */
+        .ad-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #495057;
+            border: 1px solid #dee2e6;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        /* Enhanced Ad Copy Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .modal-body {
+            padding: 0;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .ad-copy-section {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .ad-copy-section:last-child {
+            border-bottom: none;
+        }
+
+        .copy-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .copy-section-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-section-btn:hover {
+            background: #218838;
+        }
+
+        .copy-section-content {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            white-space: pre-wrap;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .copy-all-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 20px;
+            transition: all 0.2s;
+            display: block;
+            width: calc(100% - 40px);
+        }
+
+        .copy-all-btn:hover {
+            background: #5a6fd8;
+        }
+
+        .stats-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        /* Video overlay for preview */
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .video-container {
+            position: relative;
+            max-width: 90vw;
+            max-height: 90vh;
+        }
+
+        .video-close {
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-container video {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .ads-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .action-row {
+                flex-direction: column;
+            }
+            
+            .btn {
+                text-align: center;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>🎯 Facebook Ads Swipe File</h1>
+            <div style="font-size: 14px; opacity: 0.9;">
+                Complete System with All Features
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Stats Summary -->
+        <div class="stats-bar">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">{{ total_ads|default:"0" }}</div>
+                    <div class="stat-label">Total Ads</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">{{ video_count|default:"0" }}</div>
+                    <div class="stat-label">Video Ads</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">{{ unique_pages|default:"0" }}</div>
+                    <div class="stat-label">Unique Brands</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">{{ avg_quality_score|floatformat:0|default:"75" }}</div>
+                    <div class="stat-label">Avg Quality</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ads Grid -->
+        <div class="ads-grid">
+            {% for ad in ads %}
+            <div class="ad-card">
+                <!-- FIXED: Thumbnail with download button in top-right -->
+                <div class="ad-thumbnail">
+                    {% if ad.has_video and ad.video_file_path %}
+                        <!-- Video with preview and download -->
+                        <video preload="metadata">
+                            <source src="/media/{{ ad.video_file_path }}" type="video/mp4">
+                        </video>
+                        <div class="preview-overlay" onclick="previewVideo('/media/{{ ad.video_file_path }}', '{{ ad.id }}')">
+                            ▶️
+                        </div>
+                        <a href="/media/{{ ad.video_file_path }}" download="ad_{{ ad.id }}_{{ ad.page.page_name|default:'video' }}.mp4" class="download-button">
+                            Download
+                        </a>
+                    {% elif ad.primary_thumbnail_path %}
+                        <img src="/media/{{ ad.primary_thumbnail_path }}" alt="Ad creative" loading="lazy">
+                        <a href="/media/{{ ad.primary_thumbnail_path }}" download="ad_{{ ad.id }}_{{ ad.page.page_name|default:'image' }}.jpg" class="download-button">
+                            Download
+                        </a>
+                    {% elif ad.video_url %}
+                        <!-- Video URL only -->
+                        <div style="display: flex; align-items: center; justify-content: center; height: 100%; background: #e9ecef; color: #666; font-size: 14px;">
+                            🎥 Video Available
+                        </div>
+                        <a href="{{ ad.video_url }}" target="_blank" class="download-button">
+                            View Video
+                        </a>
+                    {% else %}
+                        <div style="display: flex; align-items: center; justify-content: center; height: 100%; background: #f0f2f5; color: #666;">
+                            📷 No Media
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Ad Content -->
+                <div class="ad-content">
+                    <!-- Header with Logo and Quality Score -->
+                    <div class="ad-header">
+                        <!-- Logo with placeholder fallback -->
+                        {% if ad.page.page_logo_url %}
+                        <img src="{{ ad.page.page_logo_url }}" alt="{{ ad.page.page_name }} logo" class="page-logo" 
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="page-logo-placeholder" style="display: none;">
+                            {% if ad.page.page_name %}{{ ad.page.page_name|first|upper }}{% else %}?{% endif %}
+                        </div>
+                        {% else %}
+                        <div class="page-logo-placeholder">
+                            {% if ad.page.page_name %}{{ ad.page.page_name|first|upper }}{% else %}?{% endif %}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="page-info">
+                            <div class="brand-name {% if not ad.page.page_name or ad.page.page_name == 'Unknown Brand' %}missing{% endif %}">
+                                {{ ad.page.page_name|default:"Unknown Brand" }}
+                            </div>
+                            <div class="page-meta">
+                                <span>{{ ad.page.category|default:"E-commerce" }}</span>
+                                <span style="margin: 0 6px;">•</span>
+                                <span>ID: {{ ad.ad_id }}</span>
+                            </div>
+                        </div>
+                        
+                        {% if ad.quality_score %}
+                        <div class="quality-score {% if ad.quality_score >= 80 %}quality-high{% elif ad.quality_score >= 60 %}quality-medium{% else %}quality-low{% endif %}">
+                            {{ ad.quality_score }}/100
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Headline -->
+                    {% if ad.headline and ad.headline != "Sponsored" and ad.headline != "" %}
+                    <div class="ad-headline">{{ ad.headline }}</div>
+                    {% else %}
+                    <div class="ad-headline missing">No headline available</div>
+                    {% endif %}
+
+                    <!-- Description -->
+                    {% if ad.description and ad.description != "Sponsored" and ad.description != "" %}
+                    <div class="ad-description">{{ ad.description|truncatewords:25 }}</div>
+                    {% elif ad.ad_text %}
+                    <div class="ad-description">{{ ad.ad_text|truncatewords:20 }}</div>
+                    {% else %}
+                    <div class="ad-description missing">No description available</div>
+                    {% endif %}
+
+                    <!-- FIXED: CTA Buttons Section -->
+                    {% if ad.button_text or ad.destination_url %}
+                    <div class="cta-buttons">
+                        {% if ad.button_text %}
+                            {% if ad.destination_url %}
+                            <a href="{{ ad.destination_url }}" target="_blank" class="cta-button">
+                                {{ ad.button_text|truncatewords:3 }}
+                            </a>
+                            {% else %}
+                            <span class="cta-button" style="opacity: 0.7;">
+                                {{ ad.button_text|truncatewords:3 }}
+                            </span>
+                            {% endif %}
+                        {% elif ad.destination_url %}
+                        <a href="{{ ad.destination_url }}" target="_blank" class="cta-button">
+                            Visit Website
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <!-- FIXED: Organized Action Buttons -->
+                    <div class="ad-actions">
+                        <!-- Row 1: Ad Copy and Media -->
+                        <div class="action-row">
+                            {% if ad.ad_text or ad.headline or ad.description %}
+                            <button class="btn btn-primary" onclick="showA                            {% if ad.ad_text or ad.headline or ad.description %}
+                            <button class="btn btn-primary" onclick="showAdCopyModal({{ ad.id }}, '{{ ad.page.page_name|default:"Unknown Brand"|escapejs }}', `{{ ad.ad_text|default:""|escapejs }}`, `{{ ad.headline|default:""|escapejs }}`, `{{ ad.description|default:""|escapejs }}`)">
+                                📄 Full Ad Copy
+                            </button>
+                            {% endif %}
+
+                            {% if ad.has_video and ad.video_file_path %}
+                            <button class="btn btn-secondary" onclick="previewVideo('/media/{{ ad.video_file_path }}', '{{ ad.id }}')">
+                                👁️ Preview
+                            </button>
+                            {% endif %}
+                        </div>
+
+                        <!-- Row 2: Copy Actions -->
+                        <div class="action-row">
+                            {% if ad.ad_text %}
+                            <button class="btn btn-success" onclick="copyToClipboard(`{{ ad.ad_text|escapejs }}`, 'Primary Text Copied!')">
+                                📋 Copy Primary Text
+                            </button>
+                            {% endif %}
+
+                            {% if ad.headline %}
+                            <button class="btn btn-success" onclick="copyToClipboard(`{{ ad.headline|escapejs }}`, 'Headline Copied!')">
+                                📋 Copy Headline
+                            </button>
+                            {% endif %}
+
+                            {% if ad.description %}
+                            <button class="btn btn-success" onclick="copyToClipboard(`{{ ad.description|escapejs }}`, 'Description Copied!')">
+                                📋 Copy Description
+                            </button>
+                            {% endif %}
+                        </div>
+
+                        <!-- Row 3: Links and Actions -->
+                        <div class="action-row">
+                            <a href="https://www.facebook.com/ads/library/?id={{ ad.ad_id }}" target="_blank" class="btn btn-info">
+                                🔗 Original Ad
+                            </a>
+
+                            {% if ad.destination_url %}
+                            <a href="{{ ad.destination_url }}" target="_blank" class="btn btn-warning">
+                                🌐 Visit Destination
+                            </a>
+                            {% endif %}
+
+                            <button class="btn btn-secondary" onclick="shareAd({{ ad.id }})">
+                                🔄 Share
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div style="text-align: center; padding: 60px 20px; grid-column: 1 / -1;">
+                <h3 style="color: #666; margin-bottom: 20px;">No ads found</h3>
+                <p style="color: #999;">Add some Facebook ads to get started with your swipe file.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Enhanced Ad Copy Modal -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeAdCopyModal()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">Complete Ad Copy</div>
+                <button class="modal-close" onclick="closeAdCopyModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <!-- Headline Section -->
+                <div class="ad-copy-section" id="headlineSection" style="display: none;">
+                    <div class="copy-section-header">
+                        <span>🎯 Headline</span>
+                        <button class="copy-section-btn" onclick="copyHeadlineFromModal()">📋 Copy</button>
+                    </div>
+                    <div class="copy-section-content" id="headlineContent"></div>
+                </div>
+
+                <!-- Description Section -->
+                <div class="ad-copy-section" id="descriptionSection" style="display: none;">
+                    <div class="copy-section-header">
+                        <span>📝 Description</span>
+                        <button class="copy-section-btn" onclick="copyDescriptionFromModal()">📋 Copy</button>
+                    </div>
+                    <div class="copy-section-content" id="descriptionContent"></div>
+                </div>
+
+                <!-- Primary Text Section -->
+                <div class="ad-copy-section" id="primaryTextSection" style="display: none;">
+                    <div class="copy-section-header">
+                        <span>💬 Primary Text</span>
+                        <button class="copy-section-btn" onclick="copyPrimaryTextFromModal()">📋 Copy</button>
+                    </div>
+                    <div class="copy-section-content" id="primaryTextContent"></div>
+                </div>
+
+                <button class="copy-all-btn" onclick="copyCompleteAdCopy()">📋 Copy Complete Ad Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Preview Overlay -->
+    <div class="video-overlay" id="videoOverlay">
+        <div class="video-container">
+            <button class="video-close" onclick="closeVideoPreview()">×</button>
+            <video id="previewVideo" controls>
+                <source src="" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+    </div>
+
+    <script>
+        // Global variables for modal content
+        let currentHeadline = '';
+        let currentDescription = '';
+        let currentPrimaryText = '';
+        let currentCompleteAdCopy = '';
+
+        // Enhanced Ad Copy Modal Functions
+        function showAdCopyModal(adId, brandName, primaryText, headline, description) {
+            currentPrimaryText = primaryText || '';
+            currentHeadline = headline || '';
+            currentDescription = description || '';
+            
+            // Build complete ad copy
+            currentCompleteAdCopy = '';
+            if (headline && headline !== 'Sponsored' && headline !== '') {
+                currentCompleteAdCopy += `HEADLINE:\n${headline}\n\n`;
+            }
+            if (description && description !== 'Sponsored' && description !== '') {
+                currentCompleteAdCopy += `DESCRIPTION:\n${description}\n\n`;
+            }
+            if (primaryText && primaryText !== '') {
+                currentCompleteAdCopy += `PRIMARY TEXT:\n${primaryText}`;
+            }
+
+            document.getElementById('modalTitle').textContent = `${brandName} - Complete Ad Copy`;
+
+            // Show/hide sections based on content
+            const headlineSection = document.getElementById('headlineSection');
+            const descriptionSection = document.getElementById('descriptionSection');
+            const primaryTextSection = document.getElementById('primaryTextSection');
+            
+            if (headline && headline.trim() && headline !== 'Sponsored') {
+                document.getElementById('headlineContent').textContent = headline;
+                headlineSection.style.display = 'block';
+            } else {
+                headlineSection.style.display = 'none';
+            }
+
+            if (description && description.trim() && description !== 'Sponsored') {
+                document.getElementById('descriptionContent').textContent = description;
+                descriptionSection.style.display = 'block';
+            } else {
+                descriptionSection.style.display = 'none';
+            }
+
+            if (primaryText && primaryText.trim()) {
+                document.getElementById('primaryTextContent').textContent = primaryText;
+                primaryTextSection.style.display = 'block';
+            } else {
+                primaryTextSection.style.display = 'none';
+            }
+
+            document.getElementById('modalOverlay').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAdCopyModal() {
+            document.getElementById('modalOverlay').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Individual copy functions from modal
+        function copyHeadlineFromModal() {
+            copyToClipboard(currentHeadline, 'Headline copied!');
+        }
+
+        function copyDescriptionFromModal() {
+            copyToClipboard(currentDescription, 'Description copied!');
+        }
+
+        function copyPrimaryTextFromModal() {
+            copyToClipboard(currentPrimaryText, 'Primary text copied!');
+        }
+
+        function copyCompleteAdCopy() {
+            copyToClipboard(currentCompleteAdCopy, 'Complete ad copy copied!');
+        }
+
+        // Enhanced copy to clipboard function with notifications
+        function copyToClipboard(text, message) {
+            navigator.clipboard.writeText(text).then(function() {
+                showNotification(message || 'Copied to clipboard!');
+            }).catch(function(err) {
+                console.error('Could not copy text: ', err);
+                showNotification('Copy failed!', 'error');
+            });
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#28a745' : '#dc3545'};
+                color: white;
+                padding: 12px 20px;
+                border-radius: 6px;
+                font-size: 14px;
+                font-weight: 600;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Add slideIn animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Video preview functions
+        function previewVideo(videoUrl, adId) {
+            const overlay = document.getElementById('videoOverlay');
+            const video = document.getElementById('previewVideo');
+            
+            video.querySelector('source').src = videoUrl;
+            video.load();
+            overlay.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeVideoPreview() {
+            const overlay = document.getElementById('videoOverlay');
+            const video = document.getElementById('previewVideo');
+            
+            video.pause();
+            overlay.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Share function
+        function shareAd(adId) {
+            const shareText = `Check out this Facebook ad: https://www.facebook.com/ads/library/?id=${adId}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Facebook Ad',
+                    text: shareText,
+                    url: window.location.href
+                });
+            } else {
+                copyToClipboard(shareText, 'Ad link copied to clipboard!');
+            }
+        }
+
+        // Close modals on escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeAdCopyModal();
+                closeVideoPreview();
+            }
+        });
+
+        // Close video on overlay click
+        document.getElementById('videoOverlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeVideoPreview();
+            }
+        });
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🎯 Complete Facebook Ads Gallery Loaded');
+            console.log('✅ All UI features implemented');
+            
+            // Add download tracking
+            document.querySelectorAll('.download-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    console.log('📥 Download started:', this.href);
+                    showNotification('Download started!');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

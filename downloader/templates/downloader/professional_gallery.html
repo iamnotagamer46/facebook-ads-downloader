@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facebook Ad Swipefile - Professional Gallery</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f8fafc;
+            line-height: 1.5;
+            color: #334155;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .stats {
+            display: flex;
+            gap: 24px;
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .ads-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 24px;
+        }
+
+        .ad-card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+        
+        .ad-card:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border-color: #cbd5e1;
+        }
+
+        .ad-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .page-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid #e2e8f0;
+            object-fit: cover;
+        }
+
+        .page-details h3 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 2px;
+        }
+
+        .page-details .date {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .metrics {
+            text-align: right;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .ad-media {
+            position: relative;
+            height: 240px;
+            background: #f8fafc;
+            overflow: hidden;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .ad-media img, .ad-media video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .media-controls {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .control-btn {
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .control-btn:hover {
+            background: rgba(0,0,0,0.9);
+        }
+
+        .play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .ad-content {
+            padding: 20px;
+        }
+
+        .ad-text {
+            color: #475569;
+            font-size: 0.875rem;
+            line-height: 1.6;
+            margin-bottom: 16px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .ad-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-top: 16px;
+        }
+
+        .cta-button {
+            background: #3b82f6;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cta-button:hover {
+            background: #2563eb;
+        }
+
+        .external-link {
+            color: #64748b;
+            text-decoration: none;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.2s ease;
+        }
+
+        .external-link:hover {
+            color: #3b82f6;
+        }
+
+        .original-ad-link {
+            color: #f97316;
+            text-decoration: none;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.2s ease;
+            font-weight: 500;
+        }
+
+        .original-ad-link:hover {
+            color: #ea580c;
+        }
+
+        .ad-footer {
+            padding: 12px 20px;
+            background: #f8fafc;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .performance-stats {
+            display: flex;
+            gap: 16px;
+        }
+
+        .download-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .download-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .download-btn:hover {
+            background: #059669;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            max-width: 90vw;
+            max-height: 90vh;
+            position: relative;
+        }
+
+        .modal img, .modal video {
+            max-width: 100%;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+
+        .modal-download {
+            position: absolute;
+            bottom: -40px;
+            right: 0;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+
+        @media (max-width: 768px) {
+            .ads-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+            
+            .stats {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% csrf_token %}
+    
+    <div class="header">
+        <div class="header-content">
+            <h1>📊 Facebook Ad Swipefile</h1>
+            <div class="stats">
+                <span>{{ ads.count }} ads collected</span>
+                <span>{{ total_pages }} brands tracked</span>
+                <span>Last updated: {{ last_update|date:"M j, Y" }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="ads-grid">
+            {% for ad in ads %}
+            <div class="ad-card">
+                <!-- Header with page info and date -->
+                <div class="ad-header">
+                    <div class="page-info">
+                        {% if ad.page.logo_url %}
+                        <img src="{{ ad.page.logo_url }}" alt="{{ ad.page.page_name }} logo" class="page-logo" 
+                             onerror="this.style.display='none';">
+                        {% endif %}
+                        <div class="page-details">
+                            <h3>{{ ad.page.page_name|default:"Unknown Page" }}</h3>
+                            <div class="date">{{ ad.collected_at|date:"M j, Y" }}</div>
+                        </div>
+                    </div>
+                    <div class="metrics">
+                        {% if ad.impressions_estimate %}
+                        <div>{{ ad.impressions_estimate|floatformat:0 }} views</div>
+                        {% endif %}
+                        <div>{{ ad.quality_score }}/100</div>
+                    </div>
+                </div>
+
+                <!-- Media Section -->
+                <div class="ad-media" onclick="openMediaModal('{{ ad.id }}', '{% if ad.has_video %}video{% else %}image{% endif %}')">
+                    {% if ad.has_video and ad.video_file_url %}
+                        <video preload="metadata" poster="{{ ad.video_thumbnail_url }}">
+                            <source src="{{ ad.video_file_url }}" type="video/mp4">
+                        </video>
+                        <div class="play-btn">▶</div>
+                        <div class="media-controls">
+                            <button class="control-btn" onclick="event.stopPropagation(); downloadVideo({{ ad.id }})">
+                                📥 Video
+                            </button>
+                        </div>
+                    {% elif ad.primary_thumbnail_url_display %}
+                        <img src="{{ ad.primary_thumbnail_url_display }}" alt="Ad creative" loading="lazy">
+                        <div class="media-controls">
+                            <button class="control-btn" onclick="event.stopPropagation(); downloadImage({{ ad.id }})">
+                                📥 Image
+                            </button>
+                        </div>
+                    {% else %}
+                        <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #9ca3af;">
+                            📝 Text-only ad
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Content -->
+                <div class="ad-content">
+                    {% if ad.ad_text %}
+                    <div class="ad-text">{{ ad.ad_text }}</div>
+                    {% endif %}
+
+                    <!-- Actions -->
+                    {% if ad.button_text or ad.destination_url %}
+                    <div class="ad-actions">
+                        {% if ad.button_text %}
+                        <a href="{{ ad.destination_url }}" target="_blank" class="cta-button">
+                            {{ ad.button_text }}
+                        </a>
+                        {% endif %}
+                        
+                        {% if ad.destination_url %}
+                        <a href="{{ ad.destination_url }}" target="_blank" class="external-link">
+                            🔗 View Landing Page
+                        </a>
+                        {% endif %}
+                        
+                        <!-- Original Facebook Ad Link -->
+                        <a href="{{ ad.ad_url }}" target="_blank" class="original-ad-link">
+                            📱 View Original Ad
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Footer with performance stats -->
+                <div class="ad-footer">
+                    <div class="performance-stats">
+                        <span>Active {{ ad.collected_at|timesince }}</span>
+                        {% if ad.has_video %}
+                        <span>📹 Video</span>
+                        {% endif %}
+                        {% if ad.has_images %}
+                        <span>🖼️ {{ ad.image_urls|length }} images</span>
+                        {% endif %}
+                    </div>
+                    <div class="download-actions">
+                        {% if ad.has_video %}
+                        <button class="download-btn" onclick="downloadVideo({{ ad.id }})">📥 HD Video</button>
+                        {% endif %}
+                        {% if ad.has_images %}
+                        <button class="download-btn" onclick="downloadImage({{ ad.id }})">📥 HD Image</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div style="text-align: center; padding: 60px 20px; color: #64748b;">
+                <h3 style="margin-bottom: 8px;">No ads collected yet</h3>
+                <p>Start collecting Facebook ads to build your swipe file library!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Media Modal -->
+    <div class="modal" id="mediaModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeMediaModal()">× Close</button>
+            <div id="modalMediaContainer"></div>
+            <button class="modal-download" onclick="downloadCurrentMedia()" id="modalDownloadBtn">📥 Download</button>
+        </div>
+    </div>
+
+    <script>
+        let currentAdId = null;
+        let currentMediaType = null;
+
+        function openMediaModal(adId, mediaType) {
+            currentAdId = adId;
+            currentMediaType = mediaType;
+            
+            const modal = document.getElementById('mediaModal');
+            const container = document.getElementById('modalMediaContainer');
+            
+            // Find the media element in the ad card
+            const adCard = document.querySelector(`[onclick*="${adId}"]`);
+            let mediaElement = null;
+            
+            if (mediaType === 'video') {
+                mediaElement = adCard.querySelector('video');
+                if (mediaElement) {
+                    const newVideo = document.createElement('video');
+                    newVideo.src = mediaElement.querySelector('source').src;
+                    newVideo.controls = true;
+                    newVideo.autoplay = true;
+                    container.innerHTML = '';
+                    container.appendChild(newVideo);
+                }
+            } else {
+                mediaElement = adCard.querySelector('img');
+                if (mediaElement) {
+                    const newImg = document.createElement('img');
+                    newImg.src = mediaElement.src;
+                    newImg.alt = 'Full size ad';
+                    container.innerHTML = '';
+                    container.appendChild(newImg);
+                }
+            }
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeMediaModal() {
+            const modal = document.getElementById('mediaModal');
+            const container = document.getElementById('modalMediaContainer');
+            modal.style.display = 'none';
+            container.innerHTML = '';
+            
+            // Stop video if playing
+            const video = container.querySelector('video');
+            if (video) {
+                video.pause();
+            }
+        }
+
+        function downloadVideo(adId) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/download-video-hd/';
+            
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrfmiddlewaretoken';
+            csrfInput.value = csrfToken;
+            form.appendChild(csrfInput);
+            
+            const adIdInput = document.createElement('input');
+            adIdInput.type = 'hidden';
+            adIdInput.name = 'ad_id';
+            adIdInput.value = adId;
+            form.appendChild(adIdInput);
+            
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        }
+
+        function downloadImage(adId) {
+            window.open(`/download-image-hd/?ad_id=${adId}`, '_blank');
+        }
+
+        function downloadCurrentMedia() {
+            if (currentAdId) {
+                if (currentMediaType === 'video') {
+                    downloadVideo(currentAdId);
+                } else {
+                    downloadImage(currentAdId);
+                }
+            }
+        }
+
+        // Close modal on outside click
+        document.getElementById('mediaModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeMediaModal();
+            }
+        });
+    </script>
+</body>
+</html>

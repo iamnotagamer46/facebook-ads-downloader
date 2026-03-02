@@ -1,0 +1,302 @@
+                            {% if ad.ad_text or ad.headline or ad.description %}
+                            <button class="btn btn-primary" onclick="showAdCopyModal({{ ad.id }}, '{{ ad.page.page_name|default:"Unknown Brand"|escapejs }}', `{{ ad.ad_text|default:""|escapejs }}`, `{{ ad.headline|default:""|escapejs }}`, `{{ ad.description|default:""|escapejs }}`)">
+                                📄 Full Ad Copy
+                            </button>
+                            {% endif %}
+
+                            {% if ad.has_video and ad.video_file_path %}
+                            <button class="btn btn-secondary" onclick="previewVideo('/media/{{ ad.video_file_path }}', '{{ ad.id }}')">
+                                👁️ Preview
+                            </button>
+                            {% endif %}
+                        </div>
+
+                        <!-- Row 2: Copy Actions -->
+                        <div class="action-row">
+                            {% if ad.ad_text %}
+                            <button class="btn btn-success" onclick="copyToClipboard(`{{ ad.ad_text|escapejs }}`, 'Primary Text Copied!')">
+                                📋 Copy Primary Text
+                            </button>
+                            {% endif %}
+
+                            {% if ad.headline %}
+                            <button class="btn btn-success" onclick="copyToClipboard(`{{ ad.headline|escapejs }}`, 'Headline Copied!')">
+                                📋 Copy Headline
+                            </button>
+                            {% endif %}
+
+                            {% if ad.description %}
+                            <button class="btn btn-success" onclick="copyToClipboard(`{{ ad.description|escapejs }}`, 'Description Copied!')">
+                                📋 Copy Description
+                            </button>
+                            {% endif %}
+                        </div>
+
+                        <!-- Row 3: Links and Actions -->
+                        <div class="action-row">
+                            <a href="https://www.facebook.com/ads/library/?id={{ ad.ad_id }}" target="_blank" class="btn btn-info">
+                                🔗 Original Ad
+                            </a>
+
+                            {% if ad.destination_url %}
+                            <a href="{{ ad.destination_url }}" target="_blank" class="btn btn-warning">
+                                🌐 Visit Destination
+                            </a>
+                            {% endif %}
+
+                            <button class="btn btn-secondary" onclick="shareAd({{ ad.id }})">
+                                🔄 Share
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div style="text-align: center; padding: 60px 20px; grid-column: 1 / -1;">
+                <h3 style="color: #666; margin-bottom: 20px;">No ads found</h3>
+                <p style="color: #999;">Add some Facebook ads to get started with your swipe file.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Enhanced Ad Copy Modal -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeAdCopyModal()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">Complete Ad Copy</div>
+                <button class="modal-close" onclick="closeAdCopyModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <!-- Headline Section -->
+                <div class="ad-copy-section" id="headlineSection" style="display: none;">
+                    <div class="copy-section-header">
+                        <span>🎯 Headline</span>
+                        <button class="copy-section-btn" onclick="copyHeadlineFromModal()">📋 Copy</button>
+                    </div>
+                    <div class="copy-section-content" id="headlineContent"></div>
+                </div>
+
+                <!-- Description Section -->
+                <div class="ad-copy-section" id="descriptionSection" style="display: none;">
+                    <div class="copy-section-header">
+                        <span>📝 Description</span>
+                        <button class="copy-section-btn" onclick="copyDescriptionFromModal()">📋 Copy</button>
+                    </div>
+                    <div class="copy-section-content" id="descriptionContent"></div>
+                </div>
+
+                <!-- Primary Text Section -->
+                <div class="ad-copy-section" id="primaryTextSection" style="display: none;">
+                    <div class="copy-section-header">
+                        <span>💬 Primary Text</span>
+                        <button class="copy-section-btn" onclick="copyPrimaryTextFromModal()">📋 Copy</button>
+                    </div>
+                    <div class="copy-section-content" id="primaryTextContent"></div>
+                </div>
+
+                <button class="copy-all-btn" onclick="copyCompleteAdCopy()">📋 Copy Complete Ad Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Preview Overlay -->
+    <div class="video-overlay" id="videoOverlay">
+        <div class="video-container">
+            <button class="video-close" onclick="closeVideoPreview()">×</button>
+            <video id="previewVideo" controls>
+                <source src="" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+    </div>
+
+    <script>
+        // Global variables for modal content
+        let currentHeadline = '';
+        let currentDescription = '';
+        let currentPrimaryText = '';
+        let currentCompleteAdCopy = '';
+
+        // Enhanced Ad Copy Modal Functions
+        function showAdCopyModal(adId, brandName, primaryText, headline, description) {
+            currentPrimaryText = primaryText || '';
+            currentHeadline = headline || '';
+            currentDescription = description || '';
+            
+            // Build complete ad copy
+            currentCompleteAdCopy = '';
+            if (headline && headline !== 'Sponsored' && headline !== '') {
+                currentCompleteAdCopy += `HEADLINE:\n${headline}\n\n`;
+            }
+            if (description && description !== 'Sponsored' && description !== '') {
+                currentCompleteAdCopy += `DESCRIPTION:\n${description}\n\n`;
+            }
+            if (primaryText && primaryText !== '') {
+                currentCompleteAdCopy += `PRIMARY TEXT:\n${primaryText}`;
+            }
+
+            document.getElementById('modalTitle').textContent = `${brandName} - Complete Ad Copy`;
+
+            // Show/hide sections based on content
+            const headlineSection = document.getElementById('headlineSection');
+            const descriptionSection = document.getElementById('descriptionSection');
+            const primaryTextSection = document.getElementById('primaryTextSection');
+            
+            if (headline && headline.trim() && headline !== 'Sponsored') {
+                document.getElementById('headlineContent').textContent = headline;
+                headlineSection.style.display = 'block';
+            } else {
+                headlineSection.style.display = 'none';
+            }
+
+            if (description && description.trim() && description !== 'Sponsored') {
+                document.getElementById('descriptionContent').textContent = description;
+                descriptionSection.style.display = 'block';
+            } else {
+                descriptionSection.style.display = 'none';
+            }
+
+            if (primaryText && primaryText.trim()) {
+                document.getElementById('primaryTextContent').textContent = primaryText;
+                primaryTextSection.style.display = 'block';
+            } else {
+                primaryTextSection.style.display = 'none';
+            }
+
+            document.getElementById('modalOverlay').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAdCopyModal() {
+            document.getElementById('modalOverlay').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Individual copy functions from modal
+        function copyHeadlineFromModal() {
+            copyToClipboard(currentHeadline, 'Headline copied!');
+        }
+
+        function copyDescriptionFromModal() {
+            copyToClipboard(currentDescription, 'Description copied!');
+        }
+
+        function copyPrimaryTextFromModal() {
+            copyToClipboard(currentPrimaryText, 'Primary text copied!');
+        }
+
+        function copyCompleteAdCopy() {
+            copyToClipboard(currentCompleteAdCopy, 'Complete ad copy copied!');
+        }
+
+        // Enhanced copy to clipboard function with notifications
+        function copyToClipboard(text, message) {
+            navigator.clipboard.writeText(text).then(function() {
+                showNotification(message || 'Copied to clipboard!');
+            }).catch(function(err) {
+                console.error('Could not copy text: ', err);
+                showNotification('Copy failed!', 'error');
+            });
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#28a745' : '#dc3545'};
+                color: white;
+                padding: 12px 20px;
+                border-radius: 6px;
+                font-size: 14px;
+                font-weight: 600;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Add slideIn animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Video preview functions
+        function previewVideo(videoUrl, adId) {
+            const overlay = document.getElementById('videoOverlay');
+            const video = document.getElementById('previewVideo');
+            
+            video.querySelector('source').src = videoUrl;
+            video.load();
+            overlay.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeVideoPreview() {
+            const overlay = document.getElementById('videoOverlay');
+            const video = document.getElementById('previewVideo');
+            
+            video.pause();
+            overlay.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Share function
+        function shareAd(adId) {
+            const shareText = `Check out this Facebook ad: https://www.facebook.com/ads/library/?id=${adId}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Facebook Ad',
+                    text: shareText,
+                    url: window.location.href
+                });
+            } else {
+                copyToClipboard(shareText, 'Ad link copied to clipboard!');
+            }
+        }
+
+        // Close modals on escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeAdCopyModal();
+                closeVideoPreview();
+            }
+        });
+
+        // Close video on overlay click
+        document.getElementById('videoOverlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeVideoPreview();
+            }
+        });
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🎯 Complete Facebook Ads Gallery Loaded');
+            console.log('✅ All UI features implemented');
+            
+            // Add download tracking
+            document.querySelectorAll('.download-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    console.log('📥 Download started:', this.href);
+                    showNotification('Download started!');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
